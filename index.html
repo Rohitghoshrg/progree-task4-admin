@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Admin — Enterprise Analytical Administration Portal</title>
+<meta name="description" content="Enterprise Analytical Administration Portal — dashboard, users, sales analytics and settings in one premium workspace.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="bg-orb orb-a"></div><div class="bg-orb orb-b"></div>
+
+<div class="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#/dashboard">
+      <span class="brand-mark">N</span>
+      <span class="brand-text"><strong>NEXUS</strong><small>Admin Portal</small></span>
+    </a>
+
+    <p class="nav-label">Overview</p>
+    <nav class="nav" aria-label="Primary">
+      <a href="#/dashboard" data-route="dashboard"><span class="ico">▦</span> Dashboard <span class="nav-pill">Live</span></a>
+      <a href="#/users" data-route="users"><span class="ico">◉</span> Users <span class="nav-count" id="navUserCount">—</span></a>
+      <a href="#/sales" data-route="sales"><span class="ico">↗</span> Sales Analytics</a>
+    </nav>
+
+    <p class="nav-label">System</p>
+    <nav class="nav" aria-label="System">
+      <a href="#/settings" data-route="settings"><span class="ico">⚙</span> Settings</a>
+    </nav>
+
+    <div class="side-card">
+      <div class="side-card-top"><span>Monthly target</span><strong id="targetPct">—</strong></div>
+      <div class="progress"><span id="targetBar"></span></div>
+      <p id="targetNote">Loading performance…</p>
+      <a class="side-link" href="#/sales">View sales report →</a>
+    </div>
+
+    <div class="side-user">
+      <span class="avatar av-admin">A</span>
+      <span><strong>Admin User</strong><small>Administrator</small></span>
+      <span class="online-dot" title="Online"></span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+      <div class="top-title">
+        <h1 id="pageTitle">Dashboard</h1>
+        <p id="pageSub">Welcome back — here is what is happening today.</p>
+      </div>
+      <div class="top-actions">
+        <label class="global-search">
+          <span class="search-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+          <input id="globalSearch" type="search" placeholder="Search users, orders…" autocomplete="off">
+          <kbd>Ctrl K</kbd>
+        </label>
+        <button class="icon-btn" id="notifyBtn" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="badge-dot"></span></button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+          <span class="tt-track"><span class="tt-thumb" id="ttThumb">☀</span></span>
+          <span id="themeLabel">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======== VIEW: DASHBOARD ======== -->
+    <section class="view" id="view-dashboard">
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="grid-2-1">
+        <article class="card">
+          <div class="card-head">
+            <div><h2>Revenue Overview</h2><p>Revenue vs expenses · last 12 months</p></div>
+            <div class="seg" id="rangeSeg">
+              <button data-range="6">6M</button><button data-range="12" class="active">12M</button>
+            </div>
+          </div>
+          <div class="chart-box tall"><canvas id="revenueChart"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><div><h2>Sales by Category</h2><p>Share of total revenue</p></div></div>
+          <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+          <ul class="legend-list" id="categoryLegend"></ul>
+        </article>
+      </div>
+
+      <div class="grid-1-2">
+        <article class="card">
+          <div class="card-head"><div><h2>Weekly Activity</h2><p>New sign-ups per day</p></div></div>
+          <div class="chart-box"><canvas id="activityChart"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div><h2>Recent Orders</h2><p>Latest transactions across all regions</p></div>
+            <a class="btn btn-ghost" href="#/sales">View all</a>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="recentTable">
+              <thead><tr><th>Order</th><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======== VIEW: USERS ======== -->
+    <section class="view" id="view-users" hidden>
+      <div class="stats-grid stats-3" id="userStats"></div>
+      <article class="card">
+        <div class="card-head wrap">
+          <div><h2>All Users</h2><p>Search, filter and sort — Shift + click a header to add a secondary sort.</p></div>
+          <button class="btn btn-primary" id="addUserBtn">+ Add User</button>
+        </div>
+        <div class="toolbar">
+          <label class="field grow"><span class="search-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="userSearch" type="search" placeholder="Search by name, email or city…"></label>
+          <select id="roleFilter" class="select" aria-label="Filter by role">
+            <option value="">All roles</option><option>Admin</option><option>Manager</option><option>Editor</option><option>Viewer</option>
+          </select>
+          <select id="statusFilter" class="select" aria-label="Filter by status">
+            <option value="">All statuses</option><option>Active</option><option>Pending</option><option>Suspended</option>
+          </select>
+          <button class="btn btn-ghost" id="clearUserFilters">Clear</button>
+        </div>
+        <p class="sort-hint" id="userSortHint"></p>
+        <div class="table-wrap">
+          <table class="table sortable" id="usersTable">
+            <thead><tr>
+              <th data-key="name">User</th><th data-key="role">Role</th><th data-key="city">City</th>
+              <th data-key="orders">Orders</th><th data-key="spent">Total Spent</th>
+              <th data-key="joined">Joined</th><th data-key="status">Status</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="empty" id="usersEmpty" hidden>No users match your search and filters.</p>
+        </div>
+        <div class="table-foot"><span id="usersCount"></span><span>Tip: click a column to sort · Shift + click for multi-column sort</span></div>
+      </article>
+    </section>
+
+    <!-- ======== VIEW: SALES ======== -->
+    <section class="view" id="view-sales" hidden>
+      <div class="stats-grid stats-3" id="salesStats"></div>
+      <div class="grid-2-1">
+        <article class="card">
+          <div class="card-head"><div><h2>Monthly Sales</h2><p>Orders and revenue trend</p></div></div>
+          <div class="chart-box tall"><canvas id="salesChart"></canvas></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h2>Revenue by Region</h2><p>Where sales come from</p></div></div>
+          <div class="chart-box"><canvas id="regionChart"></canvas></div>
+          <ul class="legend-list" id="regionLegend"></ul>
+        </article>
+      </div>
+      <article class="card">
+        <div class="card-head wrap">
+          <div><h2>Orders</h2><p>Filter by region or status, then sort by any column.</p></div>
+          <button class="btn btn-ghost" id="exportBtn">↓ Export CSV</button>
+        </div>
+        <div class="toolbar">
+          <label class="field grow"><span class="search-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="orderSearch" type="search" placeholder="Search order ID, customer or product…"></label>
+          <select id="regionFilter" class="select" aria-label="Filter by region">
+            <option value="">All regions</option><option>Dhaka</option><option>Chattogram</option><option>Khulna</option><option>Rajshahi</option><option>Sylhet</option>
+          </select>
+          <select id="orderStatusFilter" class="select" aria-label="Filter by order status">
+            <option value="">All statuses</option><option>Completed</option><option>Processing</option><option>Pending</option><option>Refunded</option>
+          </select>
+          <button class="btn btn-ghost" id="clearOrderFilters">Clear</button>
+        </div>
+        <p class="sort-hint" id="orderSortHint"></p>
+        <div class="table-wrap">
+          <table class="table sortable" id="ordersTable">
+            <thead><tr>
+              <th data-key="id">Order</th><th data-key="customer">Customer</th><th data-key="product">Product</th>
+              <th data-key="region">Region</th><th data-key="date">Date</th><th data-key="amount">Amount</th><th data-key="status">Status</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="empty" id="ordersEmpty" hidden>No orders match your search and filters.</p>
+        </div>
+        <div class="table-foot"><span id="ordersCount"></span><span id="ordersTotal"></span></div>
+      </article>
+    </section>
+
+    <!-- ======== VIEW: SETTINGS ======== -->
+    <section class="view" id="view-settings" hidden>
+      <div class="grid-settings">
+        <article class="card">
+          <div class="card-head"><div><h2>Profile Settings</h2><p>How your administrator profile appears.</p></div></div>
+          <div class="profile-row">
+            <span class="avatar av-admin big">A</span>
+            <div><strong>Admin User</strong><p>Administrator · Nexus Portal</p></div>
+            <button class="btn btn-ghost" id="avatarBtn">Change photo</button>
+          </div>
+          <form id="profileForm" class="form-grid">
+            <label>Full name<input name="fullName" value="Admin User" required></label>
+            <label>Email<input name="email" type="email" value="admin@example.com" required></label>
+            <label>Role
+              <select name="role"><option>Administrator</option><option>Manager</option><option>Editor</option></select>
+            </label>
+            <label>Timezone
+              <select name="timezone"><option>Asia/Dhaka (GMT+6)</option><option>UTC</option><option>Asia/Kolkata (GMT+5:30)</option></select>
+            </label>
+            <label class="span-2">Bio<textarea name="bio" rows="3">Managing analytics, users and sales operations for the enterprise portal.</textarea></label>
+            <div class="form-actions span-2">
+              <button type="button" class="btn btn-ghost" id="resetProfile">Reset</button>
+              <button type="submit" class="btn btn-primary">Save changes</button>
+            </div>
+          </form>
+        </article>
+
+        <div class="stack">
+          <article class="card">
+            <div class="card-head"><div><h2>Appearance</h2><p>Theme is saved on this device.</p></div></div>
+            <div class="theme-cards">
+              <button class="theme-card" data-set-theme="light"><span class="tc-preview light-prev"></span><strong>Light</strong><small>Bright &amp; clean</small></button>
+              <button class="theme-card" data-set-theme="dark"><span class="tc-preview dark-prev"></span><strong>Dark</strong><small>Easy on the eyes</small></button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h2>Preferences</h2><p>Notifications and workspace behaviour.</p></div></div>
+            <ul class="toggle-list" id="prefList">
+              <li><div><strong>Email notifications</strong><small>Daily summary of sales and sign-ups</small></div><button class="switch on" data-pref="email" aria-label="Toggle email notifications"><span></span></button></li>
+              <li><div><strong>Order alerts</strong><small>Notify me about new and refunded orders</small></div><button class="switch on" data-pref="orders" aria-label="Toggle order alerts"><span></span></button></li>
+              <li><div><strong>Weekly report</strong><small>Analytical report every Monday morning</small></div><button class="switch" data-pref="weekly" aria-label="Toggle weekly report"><span></span></button></li>
+              <li><div><strong>Compact tables</strong><small>Show more rows with tighter spacing</small></div><button class="switch" data-pref="compact" aria-label="Toggle compact tables"><span></span></button></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">Nexus Admin Portal · Enterprise Analytical Administration · Built with HTML, CSS, JavaScript &amp; Chart.js</footer>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
